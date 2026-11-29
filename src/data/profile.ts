@@ -46,21 +46,16 @@ export const profile = {
             role: 'Fullstack Developer',
             period: 'Sept 2025 to now',
             since: 'September 2025',
-            cvPeriod: 'September 2025 – present',
-            // The same work as `highlights`, worded as CV bullets.
-            cvBullets: [
-                'Built the address detail pages in the Next.js and TypeScript rewrite: price history, photos, map, paywall, parcel pages and print/PDF output.',
-                'Delivered Realo Pro self-upgrade across three repositories (PHP, MySQL, JavaScript): self-service seat booking, seat counting from subscriptions, and handover to sales through Slack and email.',
-                'Integrated federated government sign-in (CSAM) over OIDC for white-label sites, rolled out behind a feature flag.',
-                'Own the lifecycle and transactional email system: onboarding, reactivation, renewal and lead emails in Dutch, French and English.',
-                'Extended valuation reports with rent graphs and regional price evolution; traced a PDF timeout to oversized images and fixed the cause.',
-                'Added two-factor authentication for Google sign-in and passkeys, and optimised MySQL queries behind dashboard filters.',
-            ],
             highlights: [
                 {
                     title: 'Address pages in the Next.js rewrite',
-                    description: 'The largest page in the new front end: price history, photos, a map rail, a features tab, a paywall, parcel pages and print/PDF output.',
+                    description: 'The largest page in a planned Next.js front end: price history, photos, a map rail, a features tab, a paywall, parcel pages and print/PDF output. The rewrite was later stopped by a management decision.',
                     tech: ['Next.js', 'TypeScript', 'React'],
+                },
+                {
+                    title: 'AI-assisted development',
+                    description: 'I use Claude every day to build and review features, and helped integrate and refine the Claude skills the team works with.',
+                    tech: ['Claude', 'Claude Code', 'Skills'],
                 },
                 {
                     title: 'Realo Pro self-upgrade',
@@ -100,6 +95,7 @@ export const profile = {
                     ],
                 },
                 { group: 'Tooling', items: [{ name: 'GitHub', level: 2 }, { name: 'Docker Compose', level: 1 }, { name: 'AWS S3', level: 1 }, { name: 'Gotenberg', level: 1 }] },
+                { group: 'AI', items: [{ name: 'Claude', level: 3 }, { name: 'Claude Code', level: 3 }, { name: 'Claude skills', level: 2 }] },
             ],
         },
         {
@@ -109,11 +105,6 @@ export const profile = {
             role: 'Fullstack Developer Intern',
             period: 'April to June 2025',
             since: 'April 2025',
-            cvPeriod: 'April 2025 – June 2025',
-            cvBullets: [
-                'Built a HubSpot sync for contacts, legal entities and vacancies in a React, TypeScript and GraphQL codebase.',
-                'Added tracking of where new users come from, and worked on product sidebars and a lead feedback page, in a Jira and stand-up workflow.',
-            ],
             highlights: [
                 {
                     title: 'HubSpot sync',
@@ -156,48 +147,173 @@ export const profile = {
     ],
 };
 
-// The CV at /cv, and the PDF made from it (see the note at the top of src/app/cv/page.tsx).
-export const cv = {
-    file: '/Arno-Boenders-CV.pdf',
+// The CV at /cv (English) and /cv/nl (Dutch), and the PDFs made from them
+// (see the note at the top of src/components/CvSheet.tsx). Written in the first person.
+export type CvLang = 'en' | 'nl';
+
+export interface CvContent {
+    file: string;           // the downloadable PDF in /public
+    page: string;           // the route that shows it
+    location: string;
+    headings: { profile: string; experience: string; projects: string; skills: string; education: string; languagesOther: string; references: string };
+    labels: { languages: string; other: string; builtWith: string; print: string; download: string };
+    summary: string;
+    experience: { company: string; role: string; about: string; period: string; bullets: string[] }[];
+    // CV line per project, by slug (projects in src/data/projects.ts). Order is the order on the CV.
+    projects: Record<string, string>;
+    skills: { group: string; items: string[] }[];
+    education: { title: string; school: string; period: string }[];
+    languages: string[];
+    other: string[];
+}
+
+const aiSkills = ['Claude', 'Claude Code', 'Claude skills', 'MCP'];
+
+export interface CvReference {
+    name: string;
+    role?: Record<CvLang, string>;   // e.g. { en: 'Lead developer, Realo', nl: 'Lead developer, Realo' }
+    linkedin: string;
+}
+
+export const cv: { photo: string; projectTech: Record<string, string[]>; references: CvReference[] } & Record<CvLang, CvContent> = {
     photo: '/arno-portrait.jpg',   // square head-and-shoulders crop, used on the CV only
-    summary:
-        'Fullstack developer with over a year of professional experience at Realo (part of Immoweb), building features across a PHP and MySQL platform and its new Next.js and TypeScript front end. ' +
-        'Graduate in Programming from Arteveldehogeschool (2025). Builds and ships his own products on the side, including Pickly and Munto.',
-    skills: [
-        { group: 'Languages', items: ['PHP', 'TypeScript', 'JavaScript', 'SQL', 'HTML', 'CSS', 'SCSS'] },
-        { group: 'Frameworks and libraries', items: ['Next.js', 'React', 'Node.js', 'Laravel', 'Slim', 'React Native', 'Vue'] },
-        { group: 'Data', items: ['MySQL', 'PostgreSQL', 'SQLite', 'Elasticsearch / OpenSearch', 'GraphQL'] },
-        { group: 'Tools', items: ['Git', 'GitHub', 'Docker', 'AWS S3', 'Electron', 'Cloudflare Workers'] },
+    // "Built with" on the CV, where it differs from the project's tech tags: only what Arno has worked with himself.
+    projectTech: {
+        munto: ['Next.js', 'Electron', 'Node.js', 'SQLite', 'Claude'],
+    },
+    references: [
+        { name: 'Vincent Verlee', linkedin: 'https://www.linkedin.com/in/vincentverlee/' },
     ],
-    education: [
-        { title: 'Graduate in Programming', school: 'Arteveldehogeschool, Ghent', period: '2023 – 2025' },
-        { title: 'Electronics & ICT (bachelor programme, not completed)', school: 'Odisee', period: '2020 – 2023' },
-    ],
-    languages: ['Dutch (native)', 'English (fluent)', 'French (basic)'],
-    other: ['Driving licence B'],
+
+    en: {
+        file: '/Arno-Boenders-CV.pdf',
+        page: '/cv',
+        location: 'Ghent, Belgium',
+        headings: { profile: 'Profile', experience: 'Experience', projects: 'Projects', skills: 'Skills', education: 'Education', languagesOther: 'Languages and other', references: 'References' },
+        labels: { languages: 'Languages', other: 'Other', builtWith: 'Built with', print: 'Print', download: 'Download PDF' },
+        summary:
+            'I am a fullstack developer at Realo (part of Immoweb), where I build features with PHP, SQL, JavaScript and React. ' +
+            'I work with AI every day, mainly Claude, and build side projects such as Pickly and Munto.',
+        experience: [
+            {
+                company: 'Realo (Immoweb)',
+                role: 'Fullstack Developer',
+                about: 'Belgian real-estate platform',
+                period: 'September 2025 – present',
+                bullets: [
+                    'Built Realo Pro self-upgrade: agents book extra seats themselves, with a handover to sales.',
+                    'Integrated the Belgian government login (CSAM) over OIDC for white-label sites.',
+                    'Own the lifecycle and transactional emails, in Dutch, French and English.',
+                    'Use Claude daily, and helped integrate and refine the team\'s Claude skills.',
+                    'Built address pages for a Next.js rewrite of the front end, later stopped by a management decision.',
+                ],
+            },
+            {
+                company: 'Bizzy',
+                role: 'Fullstack Developer Intern',
+                about: 'B2B business intelligence, Ghent',
+                period: 'April 2025 – June 2025',
+                bullets: [
+                    'Built a HubSpot sync for contacts, companies and vacancies (React, TypeScript, GraphQL).',
+                    'Added sign-up source tracking, and worked on product sidebars and a lead feedback page.',
+                ],
+            },
+        ],
+        projects: {
+            pickly: 'Group polls by link with live results, also usable from Claude as an MCP server.',
+            munto: 'Local-first budgeting app for Belgian banks, with AI categorisation through Claude.',
+        },
+        skills: [
+            { group: 'Languages', items: ['PHP', 'TypeScript', 'JavaScript', 'SQL', 'HTML', 'CSS', 'SCSS'] },
+            { group: 'Frameworks and libraries', items: ['Next.js', 'React', 'Node.js', 'Laravel', 'Slim', 'React Native', 'Vue'] },
+            { group: 'Data', items: ['MySQL', 'PostgreSQL', 'SQLite', 'Elasticsearch / OpenSearch', 'GraphQL'] },
+            { group: 'AI', items: aiSkills },
+            { group: 'Tools', items: ['Git', 'GitHub', 'Docker', 'AWS S3', 'Electron', 'Cloudflare Workers'] },
+        ],
+        education: [
+            { title: 'Graduate in Programming', school: 'Arteveldehogeschool, Ghent', period: '2023 – 2025' },
+            { title: 'Electronics & ICT (bachelor programme, not completed)', school: 'Odisee', period: '2020 – 2023' },
+        ],
+        languages: ['Dutch (native)', 'English (fluent)', 'French (basic)'],
+        other: ['Driving licence B'],
+    },
+
+    nl: {
+        file: '/Arno-Boenders-CV-NL.pdf',
+        page: '/cv/nl',
+        location: 'Gent, België',
+        headings: { profile: 'Profiel', experience: 'Werkervaring', projects: 'Projecten', skills: 'Vaardigheden', education: 'Opleiding', languagesOther: 'Talen en overige', references: 'Referenties' },
+        labels: { languages: 'Talen', other: 'Overige', builtWith: 'Gebouwd met', print: 'Afdrukken', download: 'Download pdf' },
+        summary:
+            'Ik ben fullstack developer bij Realo (onderdeel van Immoweb), waar ik features bouw met PHP, SQL, JavaScript en React. ' +
+            'Ik werk elke dag met AI, vooral Claude, en bouw zijprojecten zoals Pickly en Munto.',
+        experience: [
+            {
+                company: 'Realo (Immoweb)',
+                role: 'Fullstack Developer',
+                about: 'Belgisch vastgoedplatform',
+                period: 'september 2025 – heden',
+                bullets: [
+                    'Bouwde de Realo Pro self-upgrade: makelaars boeken zelf extra seats, met overdracht naar sales.',
+                    'Integreerde de Belgische overheidslogin (CSAM) via OIDC voor white-label sites.',
+                    'Verantwoordelijk voor de lifecycle- en transactionele e-mails, in het Nederlands, Frans en Engels.',
+                    'Werk dagelijks met Claude, en hielp de Claude-skills van het team te integreren en verfijnen.',
+                    'Bouwde adrespagina\'s voor een Next.js-herschrijving van de front-end, later stopgezet door een managementbeslissing.',
+                ],
+            },
+            {
+                company: 'Bizzy',
+                role: 'Stagiair Fullstack Developer',
+                about: 'B2B business intelligence, Gent',
+                period: 'april 2025 – juni 2025',
+                bullets: [
+                    'Bouwde een HubSpot-sync voor contacten, bedrijven en vacatures (React, TypeScript, GraphQL).',
+                    'Voegde tracking van de herkomst van nieuwe gebruikers toe, en werkte aan productzijbalken en een feedbackpagina voor leads.',
+                ],
+            },
+        ],
+        projects: {
+            pickly: 'Groepspolls via een link met live resultaten, ook te gebruiken vanuit Claude als MCP-server.',
+            munto: 'Local-first budgetapp voor Belgische banken, met AI-categorisering via Claude.',
+        },
+        skills: [
+            { group: 'Programmeertalen', items: ['PHP', 'TypeScript', 'JavaScript', 'SQL', 'HTML', 'CSS', 'SCSS'] },
+            { group: 'Frameworks en libraries', items: ['Next.js', 'React', 'Node.js', 'Laravel', 'Slim', 'React Native', 'Vue'] },
+            { group: 'Data', items: ['MySQL', 'PostgreSQL', 'SQLite', 'Elasticsearch / OpenSearch', 'GraphQL'] },
+            { group: 'AI', items: aiSkills },
+            { group: 'Tools', items: ['Git', 'GitHub', 'Docker', 'AWS S3', 'Electron', 'Cloudflare Workers'] },
+        ],
+        education: [
+            { title: 'Graduaat Programmeren', school: 'Arteveldehogeschool, Gent', period: '2023 – 2025' },
+            { title: 'Elektronica-ICT (bacheloropleiding, niet afgerond)', school: 'Odisee', period: '2020 – 2023' },
+        ],
+        languages: ['Nederlands (moedertaal)', 'Engels (vloeiend)', 'Frans (basis)'],
+        other: ['Rijbewijs B'],
+    },
 };
 
 // The typed-in summary at the top of each results page.
 export const overviews = {
     all:
-        'Arno Boenders is a fullstack developer from Ghent, Belgium. Since September 2025 he has worked at Realo, part of Immoweb, across PHP, MySQL and the new Next.js and TypeScript front end. ' +
+        'Arno Boenders is a fullstack developer from Ghent, Belgium. Since September 2025 he has worked at Realo, part of Immoweb, building features with PHP, SQL, JavaScript and React, and using Claude for AI-assisted development. ' +
         'He graduated in Programming at Arteveldehogeschool in 2025. Side projects: Pickly, live group polls by link, and Munto, a local-first budgeting app for Belgian bank accounts.',
     projects:
-        'The two most recent projects are his own products: Pickly, live group polls by link that also runs as an MCP server, and Munto, a local-first budgeting app that reads Belgian bank accounts over PSD2. ' +
+        'The two most recent are side projects: Pickly, live group polls by link that also runs as an MCP server, and Munto, a local-first budgeting app that reads Belgian bank accounts over PSD2. ' +
         'Earlier work includes Wings of Belgium, a recruitment game for the Belgian Air Force built in a team of four.',
     experience:
         'Since September 2025 Arno has worked as a fullstack developer at Realo, a Belgian real-estate platform that is part of Immoweb (AVIV Group). ' +
-        'He works across the whole platform, from the MySQL schema and PHP domain layer to templates, email and the new Next.js and TypeScript front end, and regularly ships features that span three to five repositories. ' +
+        'He works across the whole platform, from the MySQL schema and PHP domain layer to templates and email, and regularly ships features that span three to five repositories. ' +
+        'He also built pages for a Next.js and TypeScript rewrite of the front end, which was later stopped by a management decision, and uses Claude daily, helping the team integrate and refine its Claude skills. ' +
         'Before that he did his internship at Bizzy, a B2B business intelligence company in Ghent, working with React, TypeScript and GraphQL.',
     contact:
         'The fastest way to reach Arno is email. He currently works as a fullstack developer at Realo, part of Immoweb, and is open to hearing about fullstack developer roles. ' +
-        'He is based in Ghent, Belgium, and works day to day with PHP, MySQL, Next.js, TypeScript and React.',
+        'He is based in Ghent, Belgium, and works day to day with PHP, MySQL, JavaScript and Claude.',
 };
 
 export const faq = [
     { q: 'Is Arno open to work?', a: 'Yes. Open to fullstack developer roles.' },
     { q: 'Where does Arno work?', a: 'At Realo, a Belgian real-estate platform that is part of Immoweb, as a fullstack developer since September 2025.' },
-    { q: 'What does Arno build with?', a: 'PHP, MySQL, Next.js, TypeScript and React day to day at Realo. Node.js, Laravel, Vue and GraphQL in side projects and earlier work.' },
+    { q: 'What does Arno build with?', a: 'PHP, MySQL and JavaScript day to day at Realo, with Claude for AI-assisted development. Next.js, TypeScript, React, Node.js, Laravel, Vue and GraphQL in side projects and earlier work.' },
     { q: 'Where did Arno study?', a: 'Graduate in Programming at Arteveldehogeschool, Ghent (2023 to 2025), after a Bachelor in Electronics & ICT at Odisee (2020 to 2023).' },
     { q: 'Where did Arno do his internship?', a: 'At Bizzy, a B2B business intelligence company in Ghent, from April to June 2025.' },
     { q: 'Where is Arno based?', a: 'Ghent, Belgium.' },
@@ -234,7 +350,7 @@ export const pages = {
             {
                 url: '/experience',
                 title: 'Experience - Arno Boenders',
-                description: 'Fullstack developer at Realo, part of Immoweb, since September 2025: PHP, MySQL and the new Next.js and TypeScript front end.',
+                description: 'Fullstack developer at Realo, part of Immoweb, since September 2025: PHP, MySQL, transactional email and AI-assisted development with Claude.',
                 source: 'site',
             },
             {

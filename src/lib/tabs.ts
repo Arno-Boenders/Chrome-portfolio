@@ -18,6 +18,7 @@ export function describeTab(href: string): TabInfo {
     if (path === '/experience') return { title: 'Experience - Arno Boenders', letter: 'E', color: '#e37400', address };
     if (path === '/contact') return { title: 'Contact - Arno Boenders', letter: '@', color: '#188038', address };
     if (path === '/cv') return { title: 'Arno-Boenders-CV.pdf', letter: 'C', color: '#5f6368', address };
+    if (path === '/cv/nl') return { title: 'Arno-Boenders-CV-NL.pdf', letter: 'C', color: '#5f6368', address };
     if (path === '/offline') return { title: 'No internet', letter: '!', color: '#9aa0a6', address };
     if (path === '/search') {
         const q = new URLSearchParams(query).get('q') ?? '';

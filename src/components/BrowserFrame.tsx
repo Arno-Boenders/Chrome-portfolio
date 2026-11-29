@@ -43,7 +43,7 @@ function resolveAddress(input: string): string {
     const text = input.trim().replace(/^arno:\/\//, '').replace(/^\//, '');
     if (!text) return '/';
     const path = `/${text.toLowerCase()}`;
-    const pages = ['/about', '/projects', '/experience', '/contact', '/cv', '/offline', ...curatedProjects.map((p) => `/projects/${slugOf(p.title)}`), ...games.map((g) => `/games/${g.id}`)];
+    const pages = ['/about', '/projects', '/experience', '/contact', '/cv', '/cv/nl', '/offline', ...curatedProjects.map((p) => `/projects/${slugOf(p.title)}`), ...games.map((g) => `/games/${g.id}`)];
     if (pages.includes(path)) return path;
     if (text.startsWith('search?')) return `/${text}`;
     return `/search?q=${encodeURIComponent(text)}`;
@@ -183,7 +183,7 @@ export default function BrowserFrame({ children }: { children: React.ReactNode }
     return (
         <TabsContext.Provider value={{ openInNewTab }}>
             <Suspense fallback={null}><AddressSync onChange={setHref} /></Suspense>
-            <div className="min-h-dvh bg-page">
+            <div className="min-h-dvh bg-page print:min-h-0 print:bg-white">
                 <div>
                     <header className="relative sm:sticky sm:top-0 z-40 bg-bar border-b border-line print:hidden">
                         <div className="flex items-end gap-0.5 px-2 pt-2 bg-strip overflow-x-auto [scrollbar-width:none]">

@@ -46,7 +46,8 @@ export default function ContactPage() {
                 <div className="flex flex-wrap gap-2.5">
                     <CopyButton text={profile.email} label="Copy email" className={btnPrimary} />
                     <a href={`mailto:${profile.email}`} className={btn}>Open mail app</a>
-                    <a href={cv.file} download className={btn}><Download className="w-4 h-4" aria-hidden />Download CV</a>
+                    <a href={cv.en.file} download className={btn}><Download className="w-4 h-4" aria-hidden />CV (English)</a>
+                    <a href={cv.nl.file} download className={btn}><Download className="w-4 h-4" aria-hidden />CV (Nederlands)</a>
                 </div>
                 <p className="text-sm text-muted">
                     <span className="font-semibold text-ink">Currently: </span>{job.role} at {job.company}, since {job.since}.{' '}

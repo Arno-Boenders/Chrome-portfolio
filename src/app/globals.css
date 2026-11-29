@@ -486,15 +486,18 @@ body {
 
 /* ---- Printing (used to make the CV PDF from /cv) ---------------------- */
 
+/* No page margins: Chrome paints them in the page's colour scheme (dark in dark mode),
+   which framed the sheet in black. The CV sheet adds its own padding instead. */
 @page {
   size: A4;
-  margin: 12mm 15mm;
+  margin: 0;
 }
 @media print {
   *, *::before, *::after {
     animation: none !important;
     transition: none !important;
   }
+  html { color-scheme: light !important; }
   html, body { background: #fff !important; }
   nextjs-portal { display: none; }
 }

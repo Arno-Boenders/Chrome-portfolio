@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 export const SITE_RELOAD = 'site-reload';
 const CHANCE = 0.2;
 // Pages that already show the game, or where losing the page would get in the way.
-const SKIP = ['/offline', '/cv'];
+const SKIP = ['/offline', '/cv', '/cv/nl'];
 
 /**
  * Easter egg: one in five reloads "loses the connection" and the tab shows the offline game instead of the page.
